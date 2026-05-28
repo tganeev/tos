@@ -48,6 +48,10 @@ class MainActivity : ComponentActivity() {
         var showBattle by remember { mutableStateOf(false) }
         var showVictory by remember { mutableStateOf(false) }
         var showDefeat by remember { mutableStateOf(false) }
+        var showCustom by remember { mutableStateOf(false) }  // ← добавлено
+        var wakeUpTime by remember { mutableStateOf("08:00") }
+        var sleepTime by remember { mutableStateOf("23:00") }
+        var showSleepSettings by remember { mutableStateOf(true) }
 
         LaunchedEffect(Unit) {
             hasGame = repository.hasActiveGame()
@@ -92,6 +96,13 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             )
+            showSleepSettings -> SleepTimeScreen { wake, sleep ->
+                wakeUpTime = wake
+                sleepTime = sleep
+                showSleepSettings = false
+                showModeSelection = true
+            }
+
             showDefeat -> DefeatScreen(
                 totalDays = gameState?.currentDay ?: 0,
                 totalWins = gameState?.totalWins ?: 0,
@@ -104,6 +115,11 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             )
+            showCustom -> CustomModeScreen(
+                onBack = { showCustom = false },
+                wakeUpTime = wakeUpTime,
+                sleepTime = sleepTime
+            )
             showModeSelection -> ModeSelectionScreen(
                 onStartWarrior = { years, cigs ->
                     viewModel.startNewGame(years, cigs)
@@ -112,7 +128,8 @@ class MainActivity : ComponentActivity() {
                 },
                 onStartStrategist = { _, _ ->
                     // Режим "Стратег" пока не реализован
-                }
+                },
+                onSelectCustom = { showCustom = true }  // ← добавлено
             )
             showBattle && gameState != null -> BattleScreen(
                 viewModel = viewModel,
